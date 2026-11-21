@@ -53,7 +53,7 @@ void autonomous() {
   rightMotors.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
 
   // oekf_rerun();        // EKF replay of a recorded/drawn route
-  mcl_rerun();            // MCL replay of a recorded/drawn route
+  // mcl_rerun();          // MCL replay of a recorded/drawn route
   // corrected_auton();   // hand-coded auton + background MCL correction
   // localization_test(); // live readout to test EKF/MCL (correction off)
   // skills_auton();
@@ -61,8 +61,9 @@ void autonomous() {
   // lateral_tuning();
   //left_auton_override();
   // pure_pursuit();
-  // ourToggle_auton();   // safety auton
-  // oppositieTeamToggle_auton();
+  ourToggle_auton();
+  // loc_snap_auton();    // MCL + snapPose: forward 10", right 90, forward 10"
+  // oppositeTeamToggle_auton();
 }
 
 void opcontrol() {
@@ -106,7 +107,7 @@ void opcontrol() {
 
     // Cycle the 3 readout lines to stay under the controller's print rate
     // limit (~50ms/line): od = odom, est = filter estimate, var = variance.
-    if (locTestOn) {
+    /*if (locTestOn) {
       loc::Estimate e = loc::estimate();
       lemlib::Pose p = chassis.getPose();
       int phase = dbgTick % 15;
@@ -137,8 +138,9 @@ void opcontrol() {
           controller.rumble("."); // confirm to driver
         }
       }
-    }
-
+    }*/
+/*
+    // cascade controls
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
       cascadeRight.move_velocity(200);
       cascadeLeft.move_velocity(200);
@@ -150,7 +152,7 @@ void opcontrol() {
       cascadeRight.move_velocity(0);
       cascadeLeft.move_velocity(0);
     }
-
+    // intake controls
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
 
       intakeMotor.move_velocity(200);
@@ -162,7 +164,7 @@ void opcontrol() {
 
       intakeMotor.move_velocity(0);
     }
-
+    // claw flip controls
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
       clawLiftMotor.move_velocity(200);
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
@@ -172,6 +174,7 @@ void opcontrol() {
       clawLiftMotor.move_velocity(0);
     }
 
+    // claw flex wheel rotation control
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
       clawSpinMotor.move_velocity(200);
     } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
@@ -179,12 +182,54 @@ void opcontrol() {
 
     } else {
       clawSpinMotor.move_velocity(0);
+    }*/
+    //pose_recording(ofs, open);
+
+
+
+
+    // cascade controls
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+      cascadeRight.move_velocity(200);
+      cascadeLeft.move_velocity(200);
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+      cascadeRight.move_velocity(-200);
+      cascadeLeft.move_velocity(-200);
+
+    } else {
+      cascadeRight.move_velocity(0);
+      cascadeLeft.move_velocity(0);
     }
-    pose_recording(ofs, open);
+    // intake controls
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+
+      intakeMotor.move_velocity(200);
+      clawSpinMotor.move_velocity(200);
+
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+
+      intakeMotor.move_velocity(-200);
+      clawSpinMotor.move_velocity(-200);
+
+    } else {
+
+      intakeMotor.move_velocity(0);
+      clawSpinMotor.move_velocity(0);
+
+    }
+    // claw flip controls
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+      clawLiftMotor.move_velocity(200);
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
+      clawLiftMotor.move_velocity(-200);
+
+    } else {
+      clawLiftMotor.move_velocity(0);
+    }
 
     pros::delay(20);
   }
 
-  if (ofs.is_open())
-    ofs.close();
+  /*if (ofs.is_open())
+    ofs.close();*/
 }

@@ -18,4 +18,5 @@ void park_auton();
 void left_auton_override();
 void pure_pursuit();
 void ourToggle_auton();
+void loc_snap_auton();
 void oppositeTeamToggle_auton();

@@ -1,3 +1,4 @@
+#include <cmath>
 #include "robot/autonomous.hpp"
 #include "lemlib/chassis/chassis.hpp"
 #include "pros/motors.h"
@@ -36,7 +37,57 @@ void lateral_tuning() {
 //     //chassis.follow(path3_txt, 12, 1000);
 //     chassis.follow(armanRoute_txt, 12, 1000);
 // }
+// ---- Toggle autons with MCL localization -------------------------------
+// Same back/forth moves as the original toggle autons, but in field
+// coordinates with MCL running and snapPose() after every move.
+//
+// FILL IN the start spot (robot tracking center, field inches, (0,0) = red
+// bottom-left, heading 0 = +Y, clockwise +). While X is left at -1 the auton
+// runs the ORIGINAL odom-only moves, so it is always safe to run.
+static constexpr double OUR_TOGGLE_START_X   = 70.5;
+static constexpr double OUR_TOGGLE_START_Y   = 9;
+static constexpr double OUR_TOGGLE_START_DEG = 180;
+static constexpr double OPP_TOGGLE_START_X   = -1;  // TODO measure
+static constexpr double OPP_TOGGLE_START_Y   = -1;  // TODO measure
+static constexpr double OPP_TOGGLE_START_DEG = 0;   // TODO measure
+
+// Drive to the spot `d` inches along the start heading (negative = behind
+// the start), wait until stopped, then let MCL correct x/y.
+static void toggleMove(double sx, double sy, double sdeg, double d, bool fwd) {
+    const double h = sdeg * M_PI / 180.0;
+    chassis.moveToPoint(sx + d * std::sin(h), sy + d * std::cos(h), 1000,
+                        {.forwards = fwd}, false);
+    loc::snapPose();
+}
+
+// Drive `inches` straight along the robot's CURRENT heading, measured from
+// where it is now (+ forward, - backward). The target is always dead ahead
+// or dead behind, so moveToPoint has no reason to turn.
+static void straight(double inches, int timeout = 1000) {
+    const lemlib::Pose p = chassis.getPose();
+    const double h = p.theta * M_PI / 180.0;
+    chassis.moveToPoint(p.x + inches * std::sin(h), p.y + inches * std::cos(h),
+                        timeout, {.forwards = inches > 0}, false);
+}
+
+// Timed drive: both sides at `power` (-127..127, negative = backward) for
+// `ms` milliseconds, then stop. No PID, so it always moves and pushes hard.
+// Rough speed at power 60: ~24 in/s, so 250 ms is about 5-6".
+static void drive(int power, int ms) {
+    chassis.tank(power, power, true);
+    pros::delay(ms);
+    chassis.tank(0, 0, true);
+    pros::delay(100); // let it settle before the next move
+}
+
+// ---- Toggle tuning (change these on the robot) ----
+static constexpr int BACK_POWER = 60;   // backing away from the toggle
+static constexpr int BACK_MS    = 250;  // ~5-6" at power 60
+static constexpr int HIT_POWER  = 90;   // driving into the toggle
+static constexpr int HIT_MS     = 400;  // long enough to reach it and push
+
 void ourToggle_auton() {
+
 
 chassis.setPose(0,0,0);
 chassis.moveToPoint(0,-10,1000,{.forwards=false});
@@ -47,12 +98,30 @@ chassis.moveToPoint(0,-25,1000,{.forwards=false});
 
 }
 
+// MCL localization with snapPose() corrections. Starts at the taped
+// recording spot (REC_START_* in main.cpp): field-absolute (110, 8),
+// facing +Y. Each move blocks so the robot is stopped when snapPose() runs.
+void loc_snap_auton() {
+    loc::start(110, 8, 0, loc::Method::MCL, false);
+
+    chassis.moveToPoint(110, 18, 1000, {.forwards = true}, false); // forward 10"
+    loc::snapPose();
+    chassis.turnToHeading(90, 1000, {}, false);                   // right 90°
+    loc::snapPose();
+    chassis.moveToPoint(120, 18, 1000, {.forwards = true}, false); // forward 10"
+    loc::snapPose();
+
+    loc::stop();
+}
+
 void oppositeTeamToggle_auton() {
+
 
 chassis.setPose(0,0,0);
 chassis.moveToPoint(0,-10,1000,{.forwards=false});
 chassis.moveToPoint(0,11,1000,{.forwards=true});
 chassis.moveToPoint(0,-25,1000,{.forwards=false});
+
 }
 
 void left_auton() {

@@ -16,7 +16,7 @@ pros::Motor intakeMotor(16, pros::v5::MotorGears::green);
 
 // Claw Motors
 pros::Motor clawLiftMotor(9, pros::v5::MotorGears::green);
-pros::Motor clawSpinMotor(8, pros::v5::MotorGears::green);
+pros::Motor clawSpinMotor(10, pros::v5::MotorGears::green);
 
 pros::Motor verticalLiftMotor(17, pros::v5::MotorGears::green);
 

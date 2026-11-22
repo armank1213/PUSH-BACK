@@ -139,7 +139,7 @@ void opcontrol() {
         }
       }
     }*/
-/*
+
     // cascade controls
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
       cascadeRight.move_velocity(200);
@@ -175,19 +175,21 @@ void opcontrol() {
     }
 
     // claw flex wheel rotation control
-    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
       clawSpinMotor.move_velocity(200);
-    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
       clawSpinMotor.move_velocity(-200);
 
     } else {
       clawSpinMotor.move_velocity(0);
-    }*/
+    }
     //pose_recording(ofs, open);
 
+    pros::delay(20);
+}
 
 
-
+/*
     // cascade controls
     if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
       cascadeRight.move_velocity(200);

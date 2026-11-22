@@ -88,13 +88,73 @@ static constexpr int HIT_MS     = 400;  // long enough to reach it and push
 
 void ourToggle_auton() {
 
-
 chassis.setPose(0,0,0);
 chassis.moveToPoint(0,-10,1000,{.forwards=false});
 chassis.moveToPoint(0,11,1000,{.forwards=true});
 chassis.moveToPoint(0,-10,1000,{.forwards=false});
 chassis.moveToPoint(0,11,1000,{.forwards=true});
-chassis.moveToPoint(0,-25,1000,{.forwards=false});
+chassis.moveToPoint(0,-30,1000,{.forwards=false});
+chassis.turnToHeading(180,1000);
+
+
+}
+
+
+void experimentalToggle_preload_score_auton() {
+
+
+chassis.setPose(0,0,0);
+/*chassis.moveToPoint(0,-10,1000,{.forwards=false});
+chassis.moveToPoint(0,11,1000,{.forwards=true});
+chassis.moveToPoint(0,-10,1000,{.forwards=false});
+chassis.moveToPoint(0,11,1000,{.forwards=true});
+chassis.moveToPoint(0,-18,1000,{.forwards=false});*/
+
+clawLiftMotor.move(-127);
+pros::delay(250);
+clawLiftMotor.brake();
+chassis.moveToPoint(0,-9,1000,{.forwards=false,.maxSpeed=60});
+pros::delay(1000);
+clawSpinMotor.move(-127);
+pros::delay(1000);
+chassis.moveToPoint(0,16,2000,{.forwards=true,.maxSpeed=127});
+chassis.turnToHeading(90,1000);
+chassis.setPose(0,0,0);
+chassis.moveToPoint(0,-10,2000,{.forwards=false,.maxSpeed=127});
+chassis.moveToPoint(0,12,1000,{.forwards=true,.maxSpeed=127});
+chassis.moveToPoint(0,-12,1000,{.forwards=false,.maxSpeed=127});
+//chassis.moveToPoint(0,14,1000,{.forwards=true,.maxSpeed=127});
+//chassis.moveToPoint(0,-12,1000,{.forwards=false,.maxSpeed=127});
+
+
+
+
+
+/*
+cascadeRight.move(127);
+cascadeLeft.move(127);
+pros::delay(1000);
+
+cascadeRight.move(0);
+cascadeLeft.move(0);
+clawLiftMotor.move(127);
+pros::delay(1000);
+
+clawLiftMotor.move(0);
+chassis.moveToPoint(-20,-27,2000, {.forwards=false});
+cascadeRight.move(-127);
+cascadeLeft.move(-127);
+pros::delay(1200);
+clawSpinMotor.move(-127);
+cascadeRight.move(127);
+cascadeLeft.move(127);
+pros::delay(1000);
+cascadeRight.move(0);
+cascadeLeft.move(0);
+clawSpinMotor.move(0);*/
+
+
+
 
 }
 
